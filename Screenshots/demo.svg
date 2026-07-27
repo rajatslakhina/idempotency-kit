@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 1030" width="820" height="1030" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="820" height="1030" fill="#0d1117"/>
+  <rect x="0" y="0" width="820" height="34" fill="#161b22"/>
+  <circle cx="22" cy="17" r="6" fill="#f85149"/>
+  <circle cx="42" cy="17" r="6" fill="#d29922"/>
+  <circle cx="62" cy="17" r="6" fill="#3fb950"/>
+  <text x="86" y="22" fill="#8b949e" font-size="12">swift run IdempotencyDemo</text>
+
+  <text x="20" y="60" fill="#e6edf3" font-size="12.5">IdempotencyKit demo &#8212; at-most-once side effects under at-least-once delivery</text>
+
+  <text x="20" y="96" fill="#58a6ff" font-size="12.5">=== 1. A retried charge runs once ===</text>
+  <text x="20" y="116" fill="#8b949e" font-size="12.5">key derived from the payload : k-6b3b3850ce269def</text>
+  <text x="20" y="136" fill="#e6edf3" font-size="12.5">attempt 1 -&gt; <tspan fill="#3fb950">executed</tspan> receipt-8817</text>
+  <text x="20" y="156" fill="#e6edf3" font-size="12.5">attempt 2 -&gt; <tspan fill="#d29922">replayed</tspan> receipt-8817</text>
+  <text x="20" y="176" fill="#e6edf3" font-size="12.5">attempt 3 -&gt; <tspan fill="#d29922">replayed</tspan> receipt-8817</text>
+  <text x="20" y="196" fill="#3fb950" font-size="12.5">executor ran 1 time(s) for 3 requests</text>
+
+  <text x="20" y="232" fill="#58a6ff" font-size="12.5">=== 2. The same key with a different payload is refused ===</text>
+  <text x="20" y="252" fill="#e6edf3" font-size="12.5">first  (amount 4200) -&gt; receipt-4200</text>
+  <text x="20" y="272" fill="#e6edf3" font-size="12.5">second (amount 9900) -&gt; <tspan fill="#f85149">refused: key checkout-77 was already used for a different payload</tspan></text>
+  <text x="20" y="292" fill="#8b949e" font-size="12.5">note: replaying receipt-4200 here would have answered a question nobody asked</text>
+
+  <text x="20" y="328" fill="#58a6ff" font-size="12.5">=== 3. A concurrent duplicate is refused, not queued ===</text>
+  <text x="20" y="348" fill="#e6edf3" font-size="12.5">first request is inside the executor; in-flight keys: 1</text>
+  <text x="20" y="368" fill="#e6edf3" font-size="12.5">duplicate -&gt; <tspan fill="#f85149">refused: request already in flight for key invoice-31</tspan></text>
+  <text x="20" y="388" fill="#e6edf3" font-size="12.5">first request completed -&gt; sent; in-flight keys: 0</text>
+
+  <text x="20" y="424" fill="#58a6ff" font-size="12.5">=== 4. An indeterminate failure freezes the key until it is reconciled ===</text>
+  <text x="20" y="444" fill="#e6edf3" font-size="12.5">charge-timeout attempt 1 -&gt; <tspan fill="#d29922">failed (indeterminate)</tspan>: gateway timeout after send</text>
+  <text x="20" y="464" fill="#e6edf3" font-size="12.5">charge-timeout attempt 2 -&gt; <tspan fill="#f85149">key charge-timeout has an indeterminate outcome and must be</tspan></text>
+  <text x="20" y="482" fill="#f85149" font-size="12.5">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;resolved before retrying</text>
+  <text x="20" y="502" fill="#3fb950" font-size="12.5">charge-timeout executor ran 0 time(s) &#8212; the double charge did not happen</text>
+  <text x="20" y="522" fill="#e6edf3" font-size="12.5">charge-refused attempt 1 -&gt; <tspan fill="#8b949e">failed (notApplied)</tspan>: connection refused</text>
+  <text x="20" y="542" fill="#e6edf3" font-size="12.5">charge-refused attempt 2 -&gt; <tspan fill="#3fb950">executed</tspan> receipt-9001</text>
+  <text x="20" y="562" fill="#e6edf3" font-size="12.5">charge-timeout after resolve(.applied) -&gt; <tspan fill="#d29922">replayed</tspan> receipt-7788</text>
+  <text x="20" y="582" fill="#8b949e" font-size="12.5">stats: executed 1, replayed 1, failures 2, blocked 1, resolutions 1</text>
+
+  <text x="20" y="612" fill="#e6edf3" font-size="12.5">audit trail (9 events):</text>
+  <text x="20" y="632" fill="#8b949e" font-size="12.5">&#160;&#160;#1 reserved(key: "charge-timeout")</text>
+  <text x="20" y="650" fill="#8b949e" font-size="12.5">&#160;&#160;#2 failed(key: "charge-timeout", mode: indeterminate)</text>
+  <text x="20" y="668" fill="#8b949e" font-size="12.5">&#160;&#160;#3 blockedIndeterminate(key: "charge-timeout")</text>
+  <text x="20" y="686" fill="#8b949e" font-size="12.5">&#160;&#160;#4 reserved(key: "charge-refused")</text>
+  <text x="20" y="704" fill="#8b949e" font-size="12.5">&#160;&#160;#5 failed(key: "charge-refused", mode: notApplied)</text>
+  <text x="20" y="722" fill="#8b949e" font-size="12.5">&#160;&#160;#6 reserved(key: "charge-refused")</text>
+  <text x="20" y="740" fill="#8b949e" font-size="12.5">&#160;&#160;#7 executed(key: "charge-refused")</text>
+  <text x="20" y="758" fill="#8b949e" font-size="12.5">&#160;&#160;#8 resolved(key: "charge-timeout", applied: true)</text>
+  <text x="20" y="776" fill="#8b949e" font-size="12.5">&#160;&#160;#9 replayed(key: "charge-timeout")</text>
+
+  <text x="20" y="812" fill="#58a6ff" font-size="12.5">=== 5. Derivation is order-independent; retention has an exact edge ===</text>
+  <text x="20" y="832" fill="#e6edf3" font-size="12.5">canonical form            : charge|amount=700;currency=usd</text>
+  <text x="20" y="852" fill="#e6edf3" font-size="12.5">same key either way       : <tspan fill="#3fb950">true</tspan></text>
+  <text x="20" y="872" fill="#e6edf3" font-size="12.5">logical scope             : k-9738aa3807483e0e</text>
+  <text x="20" y="892" fill="#e6edf3" font-size="12.5">sampling retry, attempt 2 : k-9738aa3807483e0e-a2</text>
+  <text x="20" y="912" fill="#e6edf3" font-size="12.5">tick 0  -&gt; <tspan fill="#3fb950">executed</tspan> receipt-A</text>
+  <text x="20" y="932" fill="#e6edf3" font-size="12.5">tick 10 -&gt; <tspan fill="#d29922">replayed</tspan> receipt-A (window not yet passed)</text>
+  <text x="20" y="952" fill="#e6edf3" font-size="12.5">tick 11 -&gt; <tspan fill="#3fb950">executed</tspan> receipt-B (record forgotten)</text>
+  <text x="20" y="972" fill="#8b949e" font-size="12.5">stats: executed 2, replayed 1, purged 1</text>
+
+  <rect x="20" y="990" width="780" height="28" rx="6" fill="#0f1720" stroke="#30363d"/>
+  <text x="34" y="1009" fill="#3fb950" font-size="12">38 tests, 0 failures&#160;&#160;&#183;&#160;&#160;llvm-cov 100.00% (124 regions / 69 functions / 307 lines)&#160;&#160;&#183;&#160;&#160;swiftlint 0 violations</text>
+</svg>
